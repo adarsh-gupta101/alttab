@@ -130,11 +130,11 @@ function Node({ n, max, depth }: { n: PNode; max: number; depth: number }) {
   return (
     <div style={{ marginLeft: depth ? 18 : 0 }} className={clsx(depth && "border-l border-border pl-3")}>
       <div className="my-1.5 rounded-lg border border-border bg-surface p-2.5 shadow-card">
-        <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 text-left">
+        <button onClick={() => setOpen(!open)} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-left">
           {n.children.length > 0 && <ChevronRight className={clsx("h-3.5 w-3.5 text-faint transition-transform", open && "rotate-90")} />}
           <span className={clsx("font-semibold", /Seq Scan|FULL/i.test(n.label) ? "text-warn" : /Index/i.test(n.label) ? "text-ok" : "")}>{n.label}</span>
-          <span className="truncate font-mono text-[12px] text-muted">{n.detail}</span>
-          <span className="ml-auto flex shrink-0 gap-3 text-[11.5px] text-faint tabular-nums">
+          <span className="min-w-0 truncate font-mono text-[12px] text-muted">{n.detail}</span>
+          <span className="ml-auto flex shrink-0 flex-wrap gap-x-3 text-[11.5px] text-faint tabular-nums">
             {n.cost !== undefined && <span>cost {n.cost.toLocaleString()}</span>}
             {n.rows !== undefined && <span>est {n.rows.toLocaleString()}</span>}
             {n.actualRows !== undefined && <span className="text-fg">rows {n.actualRows.toLocaleString()}{n.loops && n.loops > 1 ? ` ×${n.loops}` : ""}</span>}

@@ -42,6 +42,9 @@ export function sniffMime(b: Uint8Array): string | undefined {
   if (h(4) === "504b0304") return "application/zip";
   if (h(2) === "1f8b") return "application/gzip";
   if (h(4) === "00000100") return "image/x-icon";
+  if (h(2) === "424d") return "image/bmp";
+  if (h(4) === "49492a00" || h(4) === "4d4d002a") return "image/tiff";
+  if (bytesToHex(b.subarray(4, 8)) === "66747970" && /^(heic|heix|mif1)$/.test(new TextDecoder().decode(b.subarray(8, 12)))) return "image/heic";
   const head = new TextDecoder().decode(b.subarray(0, 256)).trimStart();
   if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return "image/svg+xml";
   return undefined;
@@ -50,4 +53,5 @@ export function sniffMime(b: Uint8Array): string | undefined {
 export const EXT: Record<string, string> = {
   "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif", "image/svg+xml": "svg",
   "application/pdf": "pdf", "application/zip": "zip", "application/gzip": "gz", "image/x-icon": "ico",
+  "image/bmp": "bmp", "image/tiff": "tiff", "image/heic": "heic",
 };

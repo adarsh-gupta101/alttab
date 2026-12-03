@@ -62,7 +62,7 @@ export default function Blurhash() {
       <div className="flex flex-wrap items-center gap-3">
         <NumberInput label="X components" value={cx} onChange={setCx} min={1} max={9} />
         <NumberInput label="Y components" value={cy} onChange={setCy} min={1} max={9} />
-        <label className="flex flex-1 items-center gap-2 text-[12px] text-muted">BlurHash <TextInput value={hash} onChange={(e) => setHash(e.target.value)} className="flex-1 font-mono" /><CopyButton text={hash} label="" /></label>
+        <label className="flex min-w-0 flex-[1_1_100%] items-center gap-2 text-[12px] text-muted sm:flex-1">BlurHash <TextInput value={hash} onChange={(e) => setHash(e.target.value)} className="flex-1 font-mono" /><CopyButton text={hash} label="" /></label>
       </div>
       {err && <Status kind="error">{err}</Status>}
       <div className="grid gap-4 md:grid-cols-3">

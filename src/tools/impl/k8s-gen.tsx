@@ -84,7 +84,7 @@ function Service() {
       <Segmented value={o.type} onChange={(type) => set({ type })} options={[["ClusterIP", "ClusterIP"], ["NodePort", "NodePort"], ["LoadBalancer", "LoadBalancer"], ["ExternalName", "ExternalName"]]} />
       <Field label="Selector (key=value, comma-separated)"><TextInput value={o.selector} onChange={(e) => set({ selector: e.target.value })} className="w-full font-mono" /></Field>
       {o.ports.map((p, i) => (
-        <div key={i} className="flex items-end gap-2">
+        <div key={i} className="flex flex-wrap items-end gap-2">
           <Field label="Name"><TextInput value={p.name} onChange={(e) => set({ ports: o.ports.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} className="w-20" /></Field>
           <NumberInput label="Port" value={p.port} onChange={(v) => set({ ports: o.ports.map((x, j) => (j === i ? { ...x, port: v } : x)) })} />
           <NumberInput label="Target" value={p.target} onChange={(v) => set({ ports: o.ports.map((x, j) => (j === i ? { ...x, target: v } : x)) })} />

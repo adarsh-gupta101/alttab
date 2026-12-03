@@ -91,7 +91,7 @@ export default function PlantUml() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {Object.keys(SAMPLES).map((k) => <button key={k} onClick={() => setCode(SAMPLES[k])} className="rounded-md border border-border px-2.5 py-1 text-[12px] text-muted hover:border-accent hover:text-accent">{k}</button>)}
-        <div className="ml-auto flex items-center gap-2"><Segmented value={fmt} onChange={setFmt} size="sm" options={[["svg", "SVG"], ["png", "PNG"], ["txt", "ASCII"]]} /><TextInput value={server} onChange={(e) => setServer(e.target.value)} className="w-72 font-mono text-[12px]" title="PlantUML server (use your own for private diagrams)" /></div>
+        <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2"><Segmented value={fmt} onChange={setFmt} size="sm" options={[["svg", "SVG"], ["png", "PNG"], ["txt", "ASCII"]]} /><TextInput value={server} onChange={(e) => setServer(e.target.value)} className="w-full font-mono text-[12px] sm:w-72" title="PlantUML server (use your own for private diagrams)" /></div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Pane title="PlantUML"><CodeEditor value={code} onChange={setCode} lang="text" height="520px" /></Pane>
