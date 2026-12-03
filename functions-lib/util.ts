@@ -1,4 +1,4 @@
-/* Shared helpers for the Cloudflare Pages Functions in /functions/api.
+/* Shared helpers for the /api handlers in /functions/api (routed by worker/index.ts).
    These endpoints exist only for lookups a browser can't do itself (raw DNS, RDAP without CORS,
    response headers of other sites, the caller's IP). They never store anything. */
 

@@ -10,15 +10,15 @@ npm run dev          # http://localhost:3000
 npm run build        # static export to ./out
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers)
 
 ```bash
 npm run build
-npx wrangler pages deploy out
+npx wrangler deploy
 ```
 
 `public/_headers` sets a strict Content Security Policy (`connect-src 'self'`), so the site cannot send data anywhere.
-Network tools (DNS, WHOIS, SSL checks…) will get their own Pages Functions under `functions/` and a scoped CSP.
+Network tools (DNS, WHOIS, SSL checks…) call the Worker in `worker/index.ts`, which routes `/api/*` to the handlers in `functions/api`. Test locally with `npm run build && npx wrangler dev`.
 
 ## Adding a tool
 
