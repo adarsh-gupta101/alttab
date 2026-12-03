@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const cat = CATEGORY_MAP[id as CategoryId];
   if (!cat) return {};
-  return { title: `${cat.name}: ${toolsInCategory(cat.id).length} free tools`, description: cat.description, alternates: { canonical: `/category/${cat.id}` } };
+  return { title: `${cat.name}: ${toolsInCategory(cat.id).length} free tools`, description: cat.description, alternates: { canonical: `/category/${cat.id}` }, openGraph: { title: cat.name, description: cat.description, url: `/category/${cat.id}`, siteName: "alttab", type: "website", images: [{ url: `/og/category/${cat.id}.jpg`, width: 1200, height: 630, alt: cat.name }] }, twitter: { card: "summary_large_image", title: cat.name, description: cat.description, images: [`/og/category/${cat.id}.jpg`] } };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {

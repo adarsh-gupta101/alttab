@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: `${tool.description} Runs entirely in your browser. Nothing is uploaded.`,
     alternates: { canonical: `/${tool.slug}` },
-    openGraph: { title, description: tool.description, url: `/${tool.slug}` },
+    openGraph: { title, description: tool.description, url: `/${tool.slug}`, siteName: "alttab", type: "website", images: [{ url: `/og/${tool.slug}.jpg`, width: 1200, height: 630, alt: tool.name }] },
+    twitter: { card: "summary_large_image", title, description: tool.description, images: [`/og/${tool.slug}.jpg`] },
   };
 }
 

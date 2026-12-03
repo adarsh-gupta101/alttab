@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "predev": "node scripts/copy-vendor.mjs && node scripts/gen-index.mjs",
-    "prebuild": "node scripts/copy-vendor.mjs && node scripts/gen-index.mjs",
-    "postbuild": "node scripts/postbuild.mjs"
+    "prebuild": "node scripts/copy-vendor.mjs && node scripts/gen-index.mjs && npm run og",
+    "postbuild": "node scripts/postbuild.mjs",
+    "og": "tsx --tsconfig scripts/tsconfig.scripts.json scripts/gen-og.tsx"
   },
   "dependencies": {
     "@codemirror/lang-css": "^6.3.1",
@@ -131,7 +132,9 @@
     "@types/turndown": "^5.0.6",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "wrangler": "^4.170.0"
   }
