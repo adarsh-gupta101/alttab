@@ -225,3 +225,15 @@ body {
   .alt-loader-tip:not(:first-child) { display: none; }
   .alt-loader-tip:first-child { opacity: 1; }
 }
+
+/* ---- Small screens ---- */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@layer base {
+  /* Grid and flex children default to min-width:auto, so one long line of code or a wide row of buttons
+     stretches the whole tool past a phone's screen. Let them shrink; wide content scrolls inside its own pane. */
+  main .grid > *, main .flex-1 { min-width: 0; }
+  main pre { max-width: 100%; }
+  /* long values (paths, URLs, CSS output) wrap instead of pushing the page sideways */
+  main { overflow-wrap: break-word; }
+}

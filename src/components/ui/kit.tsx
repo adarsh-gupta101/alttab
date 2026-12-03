@@ -111,15 +111,15 @@ export function Label({ children, className }: { children: React.ReactNode; clas
 export function Select<T extends string | number>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: readonly (readonly [T, string])[] | readonly T[]; label?: string; className?: string }) {
   const opts = (options as readonly unknown[]).map((o) => (Array.isArray(o) ? (o as [T, string]) : ([o, String(o)] as [T, string])));
   return (
-    <label className={clsx("inline-flex items-center gap-2", className)}>
-      {label && <Label>{label}</Label>}
+    <label className={clsx("inline-flex max-w-full items-center gap-2", className)}>
+      {label && <Label className="shrink-0">{label}</Label>}
       <select
         value={String(value)}
         onChange={(e) => {
           const found = opts.find(([v]) => String(v) === e.target.value);
           if (found) onChange(found[0]);
         }}
-        className="h-8.5 rounded-lg border border-border bg-surface px-2.5 text-[13px] outline-none hover:border-border-strong focus:border-accent"
+        className="h-8.5 min-w-0 max-w-full rounded-lg border border-border bg-surface px-2.5 text-[13px] outline-none hover:border-border-strong focus:border-accent"
       >
         {opts.map(([v, l]) => (
           <option key={String(v)} value={String(v)}>
@@ -133,13 +133,13 @@ export function Select<T extends string | number>({ value, onChange, options, la
 
 export function Segmented<T extends string>({ value, onChange, options, size = "md" }: { value: T; onChange: (v: T) => void; options: readonly (readonly [T, string])[]; size?: "sm" | "md" }) {
   return (
-    <div className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5">
+    <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-lg border border-border bg-surface-2 p-0.5">
       {options.map(([v, l]) => (
         <button
           key={v}
           onClick={() => onChange(v)}
           className={clsx(
-            "rounded-md font-medium transition",
+            "shrink-0 rounded-md font-medium whitespace-nowrap transition",
             size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]",
             value === v ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
           )}
@@ -167,7 +167,7 @@ export function TextInput({ className, ...rest }: React.InputHTMLAttributes<HTML
   return (
     <input
       {...rest}
-      className={clsx("h-8.5 rounded-lg border border-border bg-surface px-3 text-[13px] outline-none placeholder:text-faint hover:border-border-strong focus:border-accent", className)}
+      className={clsx("h-8.5 min-w-0 rounded-lg border border-border bg-surface px-3 text-[13px] outline-none placeholder:text-faint hover:border-border-strong focus:border-accent", className)}
     />
   );
 }

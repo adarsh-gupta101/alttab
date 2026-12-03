@@ -37,12 +37,12 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pt-5 pb-20 sm:px-6">
-      <nav className="mb-5 flex items-center gap-1 text-[12.5px] text-faint">
+      <nav className="mb-5 flex min-w-0 items-center gap-1 whitespace-nowrap text-[12.5px] text-faint">
         <Link href="/" className="hover:text-fg">Home</Link>
         <ChevronRight className="h-3 w-3" />
         <Link href={`/category/${cat.id}`} className="hover:text-fg">{cat.short}</Link>
         <ChevronRight className="h-3 w-3" />
-        <span className="text-muted">{tool.name}</span>
+        <span className="truncate text-muted">{tool.name}</span>
       </nav>
 
       <header className="mb-6 flex flex-wrap items-start gap-4">
@@ -51,7 +51,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{tool.name}</h1>
           <p className="mt-1 text-[14.5px] text-muted">{tool.description}</p>
         </div>
-        <div className="flex items-center gap-2">
+        {/* on phones the badges get their own row so the title and description keep the full width */}
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           {tool.network ? (
             <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-[12.5px] font-medium text-muted" title="This tool makes the network request you ask it to">
               <Globe className="h-3.5 w-3.5 text-warn" /> Uses network

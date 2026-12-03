@@ -108,7 +108,7 @@ export default function RestClient() {
                 {headers.map((x, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <input type="checkbox" checked={x.on} onChange={(e) => setHeaders(headers.map((y, j) => (j === i ? { ...y, on: e.target.checked } : y)))} className="accent-[var(--accent)]" />
-                    <TextInput value={x.k} onChange={(e) => setHeaders(headers.map((y, j) => (j === i ? { ...y, k: e.target.value } : y)))} placeholder="Header" className="w-40 font-mono" />
+                    <TextInput value={x.k} onChange={(e) => setHeaders(headers.map((y, j) => (j === i ? { ...y, k: e.target.value } : y)))} placeholder="Header" className="w-28 font-mono sm:w-40" />
                     <TextInput value={x.v} onChange={(e) => setHeaders(headers.map((y, j) => (j === i ? { ...y, v: e.target.value } : y)))} placeholder="Value" className="flex-1 font-mono" />
                     <Button size="sm" variant="ghost" onClick={() => setHeaders(headers.filter((_, j) => j !== i))}><Trash2 className="h-3.5 w-3.5" /></Button>
                   </div>
