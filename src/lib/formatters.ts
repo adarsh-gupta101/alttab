@@ -17,7 +17,8 @@ async function prettier(code: string, parser: string, o: FmtOpts, extra: Record<
   const p = await import("prettier/standalone");
   const plugins: unknown[] = [];
   if (["babel", "typescript", "babel-ts"].includes(parser)) {
-    plugins.push(await import("prettier/plugins/estree"), await import(parser === "typescript" ? "prettier/plugins/typescript" : "prettier/plugins/babel"));
+    // Keep each import() path a string literal: webpack can't bundle modules chosen by an expression.
+    plugins.push(await import("prettier/plugins/estree"), parser === "typescript" ? await import("prettier/plugins/typescript") : await import("prettier/plugins/babel"));
   } else if (["css", "scss", "less"].includes(parser)) plugins.push(await import("prettier/plugins/postcss"));
   else if (parser === "html") plugins.push(await import("prettier/plugins/html"), await import("prettier/plugins/postcss"), await import("prettier/plugins/babel"), await import("prettier/plugins/estree"));
   else if (parser === "yaml") plugins.push(await import("prettier/plugins/yaml"));
