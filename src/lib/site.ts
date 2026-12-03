@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://alttab.dev";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://alttab.live";
 export const SITE_NAME = "alttab";
 
 export const CONTACT_EMAIL = "adarshguptaworks@gmail.com";

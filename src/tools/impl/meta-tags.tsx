@@ -11,8 +11,8 @@ export default function MetaTags({ preset }: ToolProps) {
   const og = preset?.mode === "og";
   const [title, setTitle] = usePref("meta:title", "alttab: 500+ developer tools that run in your browser");
   const [desc, setDesc] = usePref("meta:desc", "Format, convert, encode and debug without uploading anything. No sign-up, works offline.");
-  const [url, setUrl] = usePref("meta:url", "https://alttab.dev/");
-  const [image, setImage] = usePref("meta:image", "https://alttab.dev/og.png");
+  const [url, setUrl] = usePref("meta:url", "https://alttab.live/");
+  const [image, setImage] = usePref("meta:image", "https://alttab.live/og.png");
   const [site, setSite] = usePref("meta:site", "alttab");
   const [twitter, setTwitter] = usePref("meta:twitter", "@alttab");
   const [type, setType] = usePref("meta:type", "website");

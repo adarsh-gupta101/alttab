@@ -12,7 +12,7 @@ const escWifi = (s: string) => s.replace(/([\\;,:"])/g, "\\$1");
 
 export default function Qr({ preset }: ToolProps) {
   const [kind, setKind] = useState<Kind>((preset?.kind as Kind) ?? "text");
-  const [text, setText] = usePref("qr:text", "https://alttab.dev");
+  const [text, setText] = usePref("qr:text", "https://alttab.live");
   const [ssid, setSsid] = useState("MyHomeWiFi");
   const [pass, setPass] = useState("correct-horse-battery");
   const [sec, setSec] = useState("WPA");

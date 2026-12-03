@@ -32,7 +32,7 @@ export function hostname(raw: string | null): string {
   return h;
 }
 
-export const UA = "alttab-devtools/1.0 (+https://alttab.dev)";
+export const UA = "alttab-devtools/1.0 (+https://alttab.live)";
 
 export async function wrap(fn: () => Promise<Response>) {
   try { return await fn(); } catch (e) { return fail((e as Error).message || "Request failed", 400); }

@@ -9,7 +9,7 @@ const SAMPLE = `<title>alttab: 500+ developer tools</title>
 <meta property="og:title" content="alttab: 500+ developer tools that run in your browser">
 <meta property="og:description" content="No sign-up. No uploads. Works offline.">
 <meta property="og:image" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=630&fit=crop">
-<meta property="og:url" content="https://alttab.dev/">
+<meta property="og:url" content="https://alttab.live/">
 <meta property="og:site_name" content="alttab">
 <meta name="twitter:card" content="summary_large_image">`;
 
