@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { usePref } from "@/lib/storage";
-import { Button, CodeEditor, CopyButton, Pane, Status, TextInput } from "@/components/ui/kit";
+import { ROUTE_HELP, ROUTE_OPTIONS, sendHttp, type Route } from "@/lib/httpSend";
+import { Button, CodeEditor, CopyButton, Pane, Segmented, Status, TextInput } from "@/components/ui/kit";
 
 const QUERY = `query Country($code: ID!) {
   country(code: $code) {
@@ -25,11 +26,17 @@ export default function GraphqlClient() {
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [schema, setSchema] = useState<string[] | null>(null);
+  const [route, setRoute] = usePref<Route>("gql:route", "auto");
 
   async function post(body: object) {
     const h = { "Content-Type": "application/json", Accept: "application/json", ...(JSON.parse(headers || "{}") as Record<string, string>) };
-    const r = await fetch(endpoint, { method: "POST", headers: h, body: JSON.stringify(body) });
-    return { r, json: await r.json() };
+    const r = await sendHttp({ url: endpoint, method: "POST", headers: new Headers(h), body: JSON.stringify(body) }, route);
+    const text = new TextDecoder().decode(r.body);
+    try {
+      return { r, json: JSON.parse(text) };
+    } catch {
+      throw new Error(`HTTP ${r.status}: the endpoint didn't return JSON${text.trim() ? ` (${text.trim().slice(0, 120)}…)` : ""}`);
+    }
   }
 
   async function run() {
@@ -43,7 +50,7 @@ export default function GraphqlClient() {
       const { r, json } = await post({ query, variables, ...(op ? { operationName: op } : {}) });
       setRes({ body: JSON.stringify(json, null, 2), ms: Math.round(performance.now() - t0), status: r.status });
     } catch (e) {
-      setErr(`${(e as Error).message}. If the endpoint is up, it probably doesn't allow browser requests (CORS).`);
+      setErr(route === "direct" ? `${(e as Error).message}. If the endpoint is up, it probably doesn't allow browser requests (CORS). Switch "Send via" to Auto or Proxy.` : (e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -67,6 +74,11 @@ export default function GraphqlClient() {
         <TextInput value={endpoint} onChange={(e) => setEndpoint(e.target.value)} className="!h-[34px] flex-1 font-mono" placeholder="https://api.example.com/graphql" />
         <Button onClick={introspect}>Schema</Button>
         <Button variant="primary" onClick={run} disabled={loading}><Play className="h-4 w-4" /> {loading ? "Running…" : "Run"}</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+        <span className="font-medium text-fg">Send via</span>
+        <Segmented size="sm" value={route} onChange={setRoute} options={ROUTE_OPTIONS} />
+        <span>{ROUTE_HELP[route]}</span>
       </div>
       {err && <Status kind="error">{err}</Status>}
       <div className="grid gap-4 lg:grid-cols-2">

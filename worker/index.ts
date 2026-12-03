@@ -4,6 +4,7 @@ import * as dns from "../functions/api/dns";
 import * as headers from "../functions/api/headers";
 import * as ip from "../functions/api/ip";
 import * as mac from "../functions/api/mac";
+import * as proxy from "../functions/api/proxy";
 import * as redirects from "../functions/api/redirects";
 import * as speed from "../functions/api/speed";
 import * as ssl from "../functions/api/ssl";
@@ -14,7 +15,7 @@ type Handler = (ctx: Ctx) => Response | Promise<Response>;
 type Module = { onRequestGet?: Handler; onRequestPost?: Handler };
 type Env = { ASSETS: { fetch: (req: Request) => Promise<Response> } } & Record<string, unknown>;
 
-const ROUTES: Record<string, Module> = { dns, headers, ip, mac, redirects, speed, ssl, whois };
+const ROUTES: Record<string, Module> = { dns, headers, ip, mac, proxy, redirects, speed, ssl, whois };
 
 const cors = {
   "access-control-allow-origin": "*",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { usePref } from "@/lib/storage";
+import { ROUTE_HELP, ROUTE_OPTIONS, sendHttp, type HttpResult, type Route } from "@/lib/httpSend";
 import { Button, CodeEditor, CopyButton, Pane, Segmented, Select, Status, TextInput } from "@/components/ui/kit";
 
 type KV = { k: string; v: string; on: boolean };
@@ -20,8 +21,9 @@ export default function RestClient() {
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
   const [tab, setTab] = useState<"body" | "headers">("body");
+  const [route, setRoute] = usePref<Route>("rest:route", "auto");
   const [loading, setLoading] = useState(false);
-  const [res, setRes] = useState<{ status: number; statusText: string; ms: number; size: number; headers: [string, string][]; body: string; type: string } | null>(null);
+  const [res, setRes] = useState<{ status: number; statusText: string; ms: number; size: number; headers: [string, string][]; body: string; type: string; via: HttpResult["via"]; truncated: boolean } | null>(null);
   const [err, setErr] = useState("");
   const headers: KV[] = (() => {
     try {
@@ -40,7 +42,7 @@ export default function RestClient() {
     headers.filter((x) => x.on && x.k).forEach((x) => h.set(x.k, x.v));
     if (auth === "bearer" && token) h.set("Authorization", `Bearer ${token}`);
     if (auth === "basic") h.set("Authorization", `Basic ${btoa(`${user}:${pass}`)}`);
-    let payload: BodyInit | undefined;
+    let payload: string | undefined;
     if (!["GET", "HEAD"].includes(method) && bodyType !== "none") {
       payload = body;
       if (bodyType === "json" && !h.has("Content-Type")) h.set("Content-Type", "application/json");
@@ -55,19 +57,23 @@ export default function RestClient() {
     }
     const t0 = performance.now();
     try {
-      const r = await fetch(url, { method, headers: h, body: payload, redirect: "follow" });
-      const buf = await r.arrayBuffer();
-      const text = new TextDecoder().decode(buf);
-      const type = r.headers.get("content-type") ?? "";
+      const r = await sendHttp({ url, method, headers: h, body: payload }, route);
+      const text = new TextDecoder().decode(r.body);
+      const type = r.headers.find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
       let pretty = text;
       if (/json/.test(type)) {
         try {
           pretty = JSON.stringify(JSON.parse(text), null, 2);
         } catch {}
       }
-      setRes({ status: r.status, statusText: r.statusText, ms: Math.round(performance.now() - t0), size: buf.byteLength, headers: [...r.headers.entries()], body: pretty, type });
+      setRes({ status: r.status, statusText: r.statusText, ms: Math.round(performance.now() - t0), size: r.body.byteLength, headers: r.headers, body: pretty, type, via: r.via, truncated: r.truncated });
     } catch (e) {
-      setErr(`${(e as Error).message}. The request was blocked before a response arrived. The most common cause is CORS: the server must send Access-Control-Allow-Origin for browser requests. Mixed content (http:// from an https:// page) and an offline host also cause this.`);
+      const msg = (e as Error).message;
+      setErr(
+        route === "direct"
+          ? `${msg}. The browser blocked the request before a response arrived. Usually the API doesn't allow browser requests (CORS). Switch "Send via" to Auto or Proxy to get around it. Mixed content (http:// from an https:// page) and an offline host also cause this.`
+          : msg,
+      );
     } finally {
       setLoading(false);
     }
@@ -81,6 +87,11 @@ export default function RestClient() {
         <Select value={method} onChange={setMethod} options={METHODS.map((m) => [m, m] as [string, string])} />
         <TextInput value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} className="!h-[34px] flex-1 font-mono" placeholder="https://api.example.com/v1/…" />
         <Button variant="primary" onClick={send} disabled={loading || !url}><Send className="h-4 w-4" /> {loading ? "Sending…" : "Send"}</Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+        <span className="font-medium text-fg">Send via</span>
+        <Segmented size="sm" value={route} onChange={setRoute} options={ROUTE_OPTIONS} />
+        <span>{ROUTE_HELP[route]}</span>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-3">
@@ -124,20 +135,21 @@ export default function RestClient() {
                 <span className="text-muted">{res.ms} ms</span>
                 <span className="text-muted">{res.size.toLocaleString()} B</span>
                 <span className="truncate text-muted">{res.type}</span>
+                <span className="ml-auto text-faint">{res.via === "proxy" ? "via alttab proxy" : "direct from browser"}</span>
               </div>
+              {res.truncated && <Status kind="info">The response was larger than 10 MB; only the first 10 MB is shown.</Status>}
               <Pane title="Response body" actions={<CopyButton text={res.body} />} bodyClassName="max-h-[420px] overflow-auto">
                 <CodeEditor value={res.body} readOnly lang={/json/.test(res.type) ? "json" : /html/.test(res.type) ? "html" : /xml/.test(res.type) ? "xml" : "text"} minHeight="200px" />
               </Pane>
               <Pane title={`Response headers (${res.headers.length})`}>
                 <table className="w-full text-[12.5px]"><tbody>{res.headers.map(([k, v]) => <tr key={k} className="border-b border-border last:border-0"><td className="w-48 px-3.5 py-1.5 font-mono text-accent">{k}</td><td className="px-3.5 py-1.5 font-mono break-all">{v}</td></tr>)}</tbody></table>
-                <p className="border-t border-border px-3.5 py-2 text-[11.5px] text-faint">Browsers only expose CORS-safelisted headers unless the server sends Access-Control-Expose-Headers.</p>
+                {res.via === "direct" && <p className="border-t border-border px-3.5 py-2 text-[11.5px] text-faint">Browsers only expose CORS-safelisted headers unless the server sends Access-Control-Expose-Headers. Send via Proxy to see all of them.</p>}
               </Pane>
             </>
           )}
           {!res && !err && <div className="grid h-60 place-items-center rounded-xl border border-dashed border-border text-sm text-muted">Send a request to see the response.</div>}
         </div>
       </div>
-      <p className="text-xs text-faint">Requests go directly from your browser to the URL you enter. alttab never sees them.</p>
     </div>
   );
 }
