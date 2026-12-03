@@ -159,7 +159,8 @@ export async function formatCode(lang: FmtLang, code: string, o: FmtOpts, minify
     case "typescript": return prettier(code, "typescript", o);
     case "tsx": return prettier(code, "typescript", o);
     case "css": case "scss": case "less": case "yaml": case "graphql": case "markdown": case "html": return prettier(code, lang, o);
-    case "php": return prettier(code, "php", o);
+    // explicit phpVersion: the default "auto" makes the plugin read composer.json from disk (fs), which fails in the browser
+    case "php": return prettier(code, "php", o, { phpVersion: "8.4" });
     case "xml": return prettier(code, "xml", o, { xmlWhitespaceSensitivity: "ignore" });
     case "toml": {
       const { formatToml } = await import("./tomlFmt");

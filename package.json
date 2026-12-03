@@ -31,6 +31,7 @@
     "@faker-js/faker": "^10.6.0",
     "@gsap/react": "^2.1.2",
     "@huggingface/transformers": "^4.3.2",
+    "@jsquash/avif": "^2.1.1",
     "@lezer/highlight": "^1.2.5",
     "@prettier/plugin-php": "^0.26.0",
     "@prettier/plugin-xml": "^3.4.2",

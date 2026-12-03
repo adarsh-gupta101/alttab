@@ -25,8 +25,15 @@ export default function LiveConn({ preset }: ToolProps) {
   const t0 = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
   const push = (m: Omit<Msg, "t">) => setLog((l) => [...l.slice(-1999), { ...m, t: Date.now() }]);
-  useEffect(() => bottom.current?.scrollIntoView({ block: "nearest" }), [log.length]);
-  useEffect(() => () => { ws.current?.close(); es.current?.close(); }, []);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [log.length]);
+  useEffect(() => {
+    return () => {
+      ws.current?.close();
+      es.current?.close();
+    };
+  }, []);
 
   const connect = () => {
     t0.current = Date.now();

@@ -91,7 +91,20 @@ export default function ImageConvert({ preset }: ToolProps) {
         }
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, w, h);
-        const blob: Blob | null = await new Promise((res) => canvas.toBlob(res, fmt, quality / 100));
+        let blob: Blob | null = null;
+        if (fmt === "image/avif" && !supported[fmt]) {
+          // No native AVIF encoder (canvas.toBlob silently falls back to PNG): use libavif compiled to WebAssembly.
+          try {
+            const { default: encodeAvif } = await import("@jsquash/avif/encode");
+            const buf = await encodeAvif(ctx.getImageData(0, 0, w, h), { quality, speed: 6 } as never);
+            blob = new Blob([buf], { type: "image/avif" });
+          } catch {
+            blob = null;
+          }
+        } else {
+          blob = await new Promise((res) => canvas.toBlob(res, fmt, quality / 100));
+          if (blob && blob.type !== fmt) blob = null; // browser fell back to another format
+        }
         if (token !== run.current) return;
         setItems((cur) =>
           cur.map((x) => {
@@ -124,7 +137,7 @@ export default function ImageConvert({ preset }: ToolProps) {
           label="Convert to"
           value={fmt}
           onChange={setFmt}
-          options={(Object.keys(EXT) as Fmt[]).map((f) => [f, EXT[f].toUpperCase() + (supported[f] === false ? " (unsupported here)" : "")] as [Fmt, string])}
+          options={(Object.keys(EXT) as Fmt[]).map((f) => [f, EXT[f].toUpperCase() + (supported[f] === false && f !== "image/avif" ? " (unsupported here)" : "")] as [Fmt, string])}
         />
         {fmt !== "image/png" && (
           <label className="flex items-center gap-2">
@@ -151,7 +164,8 @@ export default function ImageConvert({ preset }: ToolProps) {
           </div>
         )}
       </Toolbar>
-      {supported[fmt] === false && <Status kind="error">Your browser can&apos;t encode {EXT[fmt].toUpperCase()} natively. Chrome and Edge support WebP; AVIF encoding needs a recent Chromium browser.</Status>}
+      {supported[fmt] === false && fmt !== "image/avif" && <Status kind="error">Your browser can&apos;t encode {EXT[fmt].toUpperCase()} natively. Try Chrome, Edge or Firefox.</Status>}
+      {supported[fmt] === false && fmt === "image/avif" && <Status kind="info">AVIF is encoded with a WebAssembly build of libavif on your device. Large images can take a few seconds each.</Status>}
       <FileDrop onFiles={add} accept="image/*" multiple className="mt-3">
         <p className="text-sm font-medium">Drop images here or click to choose</p>
         <p className="text-xs text-muted">PNG, JPG, WebP, AVIF, GIF, SVG · batch supported · processed on your device</p>
