@@ -9,10 +9,9 @@ import { Button, Pane, TextInput } from "@/components/ui/kit";
 let ready: Promise<any> | null = null;
 function zx() {
   return (ready ??= (async () => {
-    const core: any = await import("@zxcvbn-ts/core");
-    const common: any = await import("@zxcvbn-ts/language-common");
-    core.zxcvbnOptions.setOptions({ graphs: common.adjacencyGraphs, dictionary: { ...common.dictionary } });
-    return core.zxcvbn;
+    const [{ ZxcvbnFactory }, common, en]: any[] = await Promise.all([import("@zxcvbn-ts/core"), import("@zxcvbn-ts/language-common"), import("@zxcvbn-ts/language-en")]);
+    const z = new ZxcvbnFactory({ translations: en.translations, graphs: common.adjacencyGraphs, dictionary: { ...common.dictionary, ...en.dictionary } });
+    return (pw: string) => z.check(pw);
   })());
 }
 
@@ -23,9 +22,17 @@ export default function PwStrength() {
   const [pw, setPw] = useState("Summer2026!");
   const [show, setShow] = useState(true);
   const [r, setR] = useState<any>(null);
+  const [err, setErr] = useState("");
   useEffect(() => {
     let c = false;
-    zx().then((fn) => !c && setR(pw ? fn(pw) : null));
+    zx()
+      .then((fn) => {
+        if (!c) { setR(pw ? fn(pw) : null); setErr(""); }
+      })
+      .catch((e) => {
+        ready = null;
+        if (!c) setErr(String(e?.message ?? e));
+      });
     return () => {
       c = true;
     };
@@ -39,6 +46,7 @@ export default function PwStrength() {
         <TextInput value={pw} onChange={(e) => setPw(e.target.value)} type={show ? "text" : "password"} className="!h-12 flex-1 font-mono !text-lg" placeholder="Type a password (it never leaves this page)" autoComplete="off" />
         <Button onClick={() => setShow(!show)}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
       </div>
+      {err && <p className="rounded-xl border border-bad/30 bg-bad/5 p-4 text-sm text-bad">Couldn’t load the strength checker: {err}</p>}
       {r && (
         <>
           <div>
@@ -47,10 +55,10 @@ export default function PwStrength() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Online attack (throttled, 100/h)", r.crackTimesDisplay.onlineThrottling100PerHour],
-              ["Online attack (10/s)", r.crackTimesDisplay.onlineNoThrottling10PerSecond],
-              ["Offline, slow hash (bcrypt)", r.crackTimesDisplay.offlineSlowHashing1e4PerSecond],
-              ["Offline, fast hash (MD5/GPU)", r.crackTimesDisplay.offlineFastHashing1e10PerSecond],
+              ["Online attack (throttled, 100/h)", r.crackTimes.onlineThrottlingXPerHour.display],
+              ["Online attack (10/s)", r.crackTimes.onlineNoThrottlingXPerSecond.display],
+              ["Offline, slow hash (bcrypt)", r.crackTimes.offlineSlowHashingXPerSecond.display],
+              ["Offline, fast hash (MD5/GPU)", r.crackTimes.offlineFastHashingXPerSecond.display],
             ].map(([k, v]) => <div key={k} className="rounded-xl border border-border bg-surface p-3 shadow-card"><div className="text-[11px] text-faint">{k}</div><div className="mt-0.5 font-semibold">{v}</div></div>)}
           </div>
           <div className="grid gap-4 lg:grid-cols-2">

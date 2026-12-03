@@ -4,6 +4,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useState, type Component
 import { IMPLEMENTATIONS, type ToolProps } from "@/tools";
 import { CSP_PAGES } from "@/tools/csp-pages";
 import { useRecent } from "@/lib/storage";
+import { Loader } from "@/components/ui/Loader";
 
 const cache = new Map<string, ComponentType<ToolProps>>();
 function getLazy(key: string) {
@@ -53,7 +54,7 @@ export function ToolRunner({ slug, impl, preset }: { slug: string; impl?: string
   // Every registry entry maps to an implementation (scripts/gen-index.mjs fails the build otherwise).
   if (!Impl) return <div className="rounded-xl border border-bad/30 bg-bad/5 p-6 text-sm text-bad">Missing implementation “{impl}” for {slug}.</div>;
 
-  const skeleton = <div className="h-[520px] animate-pulse rounded-xl border border-border bg-surface-2" />;
+  const skeleton = <Loader className="h-[520px] rounded-xl border border-border bg-surface-2/60" />;
   // Tools use randomness, clocks and localStorage, so they render on the client only.
   if (!mounted) return skeleton;
 

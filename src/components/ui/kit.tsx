@@ -4,12 +4,13 @@ import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import clsx from "clsx";
 import { AlertCircle, Check, CheckCircle2, Copy, Download, Upload } from "lucide-react";
 import type { EditorProps } from "./Editor";
+import { Loader } from "./Loader";
 
 /* ───────────── Editor (lazy) ───────────── */
 const LazyEditor = lazy(() => import("./Editor"));
 export function CodeEditor(props: EditorProps) {
   return (
-    <Suspense fallback={<div className="animate-pulse bg-surface-2" style={{ minHeight: props.minHeight ?? "320px", height: props.height }} />}>
+    <Suspense fallback={<Loader size="sm" className="bg-surface-2" style={{ minHeight: props.minHeight ?? "320px", height: props.height }} />}>
       <LazyEditor {...props} />
     </Suspense>
   );
