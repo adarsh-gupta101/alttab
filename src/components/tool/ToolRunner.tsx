@@ -2,6 +2,7 @@
 
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from "react";
 import { IMPLEMENTATIONS, type ToolProps } from "@/tools";
+import { CSP_PAGES } from "@/tools/csp-pages";
 import { useRecent } from "@/lib/storage";
 
 const cache = new Map<string, ComponentType<ToolProps>>();
@@ -30,7 +31,21 @@ class Boundary extends Component<{ children: React.ReactNode }, { error?: Error 
 export function ToolRunner({ slug, impl, preset }: { slug: string; impl?: string; preset?: ToolProps["preset"] }) {
   const { push } = useRecent();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    // A page's Content-Security-Policy is fixed when the document loads. Tools with their own CSP in
+    // public/_headers would inherit the stricter policy of whatever page the user navigated from,
+    // so load them as a fresh document instead.
+    if (CSP_PAGES.has(slug)) {
+      const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const trim = (p: string) => p.replace(/\/+$/, "") || "/";
+      const loadedAt = nav ? trim(new URL(nav.name).pathname) : trim(location.pathname);
+      if (loadedAt !== trim(location.pathname)) {
+        location.reload();
+        return;
+      }
+    }
+    setMounted(true);
+  }, [slug]);
   useEffect(() => push(slug), [slug, push]);
 
   const Impl = useMemo(() => (impl && IMPLEMENTATIONS[impl] ? getLazy(impl) : null), [impl]);
