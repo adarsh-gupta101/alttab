@@ -1,26 +1,186 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: oklch(0.992 0.002 270);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.975 0.004 270);
+  --surface-3: oklch(0.955 0.006 270);
+  --border: oklch(0.915 0.008 270);
+  --border-strong: oklch(0.86 0.012 270);
+  --fg: oklch(0.21 0.02 270);
+  --muted: oklch(0.5 0.02 270);
+  --faint: oklch(0.65 0.015 270);
+  --accent: oklch(0.55 0.22 275);
+  --accent-soft: oklch(0.94 0.04 275);
+  --accent-fg: oklch(0.99 0 0);
+  --ok: oklch(0.6 0.15 155);
+  --warn: oklch(0.72 0.15 75);
+  --bad: oklch(0.6 0.2 25);
+  --dot: oklch(0.85 0.01 270);
+  --shadow: 0 1px 2px oklch(0.2 0.02 270 / 0.04), 0 4px 14px -4px oklch(0.2 0.02 270 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: oklch(0.155 0.008 270);
+  --surface: oklch(0.19 0.01 270);
+  --surface-2: oklch(0.215 0.011 270);
+  --surface-3: oklch(0.25 0.012 270);
+  --border: oklch(0.28 0.012 270);
+  --border-strong: oklch(0.34 0.014 270);
+  --fg: oklch(0.95 0.005 270);
+  --muted: oklch(0.7 0.015 270);
+  --faint: oklch(0.55 0.015 270);
+  --accent: oklch(0.68 0.18 275);
+  --accent-soft: oklch(0.3 0.07 275);
+  --accent-fg: oklch(0.15 0.01 270);
+  --ok: oklch(0.72 0.15 155);
+  --warn: oklch(0.8 0.14 80);
+  --bad: oklch(0.7 0.18 25);
+  --dot: oklch(0.3 0.012 270);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 6px 18px -6px oklch(0 0 0 / 0.5);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --shadow-card: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--accent) 30%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ───────────── 3D tool tile ─────────────
+   One component gives every tool a consistent glossy, bevelled, extruded icon.
+   --h is the category hue. */
+.tile {
+  --h: 275;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 30%;
+  color: white;
+  background:
+    radial-gradient(120% 90% at 28% 12%, oklch(0.88 0.11 var(--h) / 0.9) 0%, transparent 55%),
+    linear-gradient(155deg, oklch(0.73 0.16 var(--h)), oklch(0.52 0.19 calc(var(--h) + 20)));
+  box-shadow:
+    inset 0 1.5px 0 oklch(1 0 0 / 0.55),
+    inset 0 -2px 0 oklch(0.32 0.14 var(--h) / 0.5),
+    0 1px 0 oklch(0.46 0.17 var(--h)),
+    0 2px 0 oklch(0.41 0.16 var(--h)),
+    0 3px 0 oklch(0.36 0.15 var(--h)),
+    0 10px 18px -6px oklch(0.4 0.18 var(--h) / 0.55);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px 1.5px 52% 1.5px;
+  border-radius: 30% 30% 45% 45% / 40% 40% 60% 60%;
+  background: linear-gradient(to bottom, oklch(1 0 0 / 0.38), oklch(1 0 0 / 0));
+  pointer-events: none;
+}
+.tile > svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 0 oklch(0.3 0.15 var(--h) / 0.7)) drop-shadow(0 2px 3px oklch(0 0 0 / 0.18));
+}
+.tile-xs { width: 20px; height: 20px; }
+.tile-xs > svg { width: 11px; height: 11px; }
+.tile-xs { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), 0 1px 0 oklch(0.42 0.16 var(--h)), 0 2px 4px -1px oklch(0.4 0.18 var(--h) / 0.4); }
+.tile-sm { width: 28px; height: 28px; }
+.tile-sm > svg { width: 15px; height: 15px; }
+.tile-md { width: 44px; height: 44px; }
+.tile-md > svg { width: 22px; height: 22px; }
+.tile-lg { width: 60px; height: 60px; }
+.tile-lg > svg { width: 30px; height: 30px; }
+.tile-xl { width: 76px; height: 76px; }
+.tile-xl > svg { width: 38px; height: 38px; }
+.dark .tile {
+  background:
+    radial-gradient(120% 90% at 28% 12%, oklch(0.82 0.12 var(--h) / 0.8) 0%, transparent 55%),
+    linear-gradient(155deg, oklch(0.66 0.16 var(--h)), oklch(0.45 0.18 calc(var(--h) + 20)));
+}
+
+/* Hero intro: hidden until GSAP animates it in; fallback reveal if JS stalls. */
+.js [data-hero] { opacity: 0; animation: hero-fallback 0s 3s forwards; }
+@keyframes hero-fallback { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .js [data-hero] { opacity: 1; animation: none; } }
+
+/* Hero dot grid */
+.dot-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.fade-mask {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 75%);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--accent), oklch(0.62 0.2 320) 60%, oklch(0.7 0.17 25));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Rendered markdown */
+.prose-md { line-height: 1.65; font-size: 14px; }
+.prose-md h1 { font-size: 1.8em; font-weight: 700; margin: 0.6em 0 0.4em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+.prose-md h2 { font-size: 1.4em; font-weight: 650; margin: 1.1em 0 0.4em; padding-bottom: 0.2em; border-bottom: 1px solid var(--border); }
+.prose-md h3 { font-size: 1.15em; font-weight: 600; margin: 1em 0 0.3em; }
+.prose-md p, .prose-md ul, .prose-md ol, .prose-md blockquote, .prose-md pre, .prose-md table { margin: 0.7em 0; }
+.prose-md ul { list-style: disc; padding-left: 1.5em; }
+.prose-md ol { list-style: decimal; padding-left: 1.5em; }
+.prose-md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-md code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-3); padding: 0.15em 0.35em; border-radius: 5px; }
+.prose-md pre { background: var(--surface-2); border: 1px solid var(--border); padding: 12px 14px; border-radius: 10px; overflow-x: auto; }
+.prose-md pre code { background: none; padding: 0; }
+.prose-md blockquote { border-left: 3px solid var(--border-strong); padding-left: 1em; color: var(--muted); }
+.prose-md table { border-collapse: collapse; display: block; overflow-x: auto; }
+.prose-md th, .prose-md td { border: 1px solid var(--border); padding: 6px 12px; }
+.prose-md th { background: var(--surface-2); font-weight: 600; }
+.prose-md img { max-width: 100%; }
+.prose-md hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+.prose-md input[type="checkbox"] { margin-right: 0.4em; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* SVG content is excluded: a non-zero transition on SVG nodes breaks Mermaid's text measurement (giant blank ER diagrams). */
+  *:not(svg *), *:not(svg *)::before, *:not(svg *)::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

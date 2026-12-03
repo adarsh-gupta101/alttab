@@ -1,0 +1,52 @@
+"use client";
+
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from "react";
+import { IMPLEMENTATIONS, type ToolProps } from "@/tools";
+import { useRecent } from "@/lib/storage";
+
+const cache = new Map<string, ComponentType<ToolProps>>();
+function getLazy(key: string) {
+  if (!cache.has(key)) cache.set(key, lazy(IMPLEMENTATIONS[key]));
+  return cache.get(key)!;
+}
+
+class Boundary extends Component<{ children: React.ReactNode }, { error?: Error }> {
+  state: { error?: Error } = {};
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error)
+      return (
+        <div className="rounded-xl border border-bad/30 bg-bad/5 p-6 text-sm">
+          <p className="font-semibold text-bad">This tool hit an error.</p>
+          <p className="mt-1 font-mono text-xs text-muted">{this.state.error.message}</p>
+        </div>
+      );
+    return this.props.children;
+  }
+}
+
+export function ToolRunner({ slug, impl, preset }: { slug: string; impl?: string; preset?: ToolProps["preset"] }) {
+  const { push } = useRecent();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => push(slug), [slug, push]);
+
+  const Impl = useMemo(() => (impl && IMPLEMENTATIONS[impl] ? getLazy(impl) : null), [impl]);
+
+  // Every registry entry maps to an implementation (scripts/gen-index.mjs fails the build otherwise).
+  if (!Impl) return <div className="rounded-xl border border-bad/30 bg-bad/5 p-6 text-sm text-bad">Missing implementation “{impl}” for {slug}.</div>;
+
+  const skeleton = <div className="h-[520px] animate-pulse rounded-xl border border-border bg-surface-2" />;
+  // Tools use randomness, clocks and localStorage, so they render on the client only.
+  if (!mounted) return skeleton;
+
+  return (
+    <Boundary>
+      <Suspense fallback={skeleton}>
+        <Impl slug={slug} preset={preset} />
+      </Suspense>
+    </Boundary>
+  );
+}
