@@ -28,11 +28,13 @@ function strongPassword(bits = 160) {
   return Array.from(r, (x) => CHARSET[x % CHARSET.length]).join("");
 }
 
-function verdict(qFastSeconds: number, bits: number) {
+function verdict(qFastSeconds: number, bits: number, classicalFastSeconds: number) {
   const years = qFastSeconds / 31557600;
+  const classicalYears = classicalFastSeconds / 31557600;
   if (years >= 1000 && bits >= 100) return { tone: "ok", Icon: ShieldCheck, title: "Quantum-resistant", text: "Even a future quantum computer running Grover's algorithm against a leaked fast hash would need over a thousand years." } as const;
   if (years >= 1) return { tone: "warn", Icon: ShieldQuestion, title: "Holds up, with caveats", text: "Safe against today's attackers. Against a future quantum attacker it relies on the site storing it with a slow hash (bcrypt, Argon2)." } as const;
-  return { tone: "bad", Icon: ShieldAlert, title: "Not quantum-resistant", text: "Grover's algorithm would find this quickly if the hash leaks. It is probably weak against classical attackers already." } as const;
+  if (classicalYears >= 100) return { tone: "warn", Icon: ShieldQuestion, title: "Strong today, not quantum-resistant", text: "Safe against today's attackers, but Grover's algorithm would find it quickly if a fast hash of it leaked. Add more randomness for long-term safety." } as const;
+  return { tone: "bad", Icon: ShieldAlert, title: "Weak", text: "This would fall quickly to classical attackers if the hash leaks, and even faster to a quantum computer." } as const;
 }
 
 export default function PqPassword() {
@@ -61,7 +63,7 @@ export default function PqPassword() {
     const quantum = s.qFactor ? groverSteps / (QUANTUM_RATE[hw] * s.qFactor) : classical;
     return { ...s, classical, quantum, faster: classical / quantum };
   });
-  const v = verdict(rows[0].quantum, bits);
+  const v = verdict(rows[0].quantum, bits, rows[0].classical);
   const needBits = Math.max(0, 128 - bits);
 
   return (
@@ -104,7 +106,7 @@ export default function PqPassword() {
                     <span className="text-faint sm:hidden">Quantum: </span>
                     <span className={clsx("font-semibold", x.quantum < 31557600 ? "text-bad" : x.quantum < 31557600 * 1000 ? "text-warn" : "text-ok")}>{humanSeconds(x.quantum)}</span>
                     {x.qFactor === 0 && <span className="block text-[11.5px] text-faint">No quantum speed-up: the server limits attempts.</span>}
-                    {x.qFactor !== 0 && x.faster > 1 && <span className="block text-[11.5px] text-faint">{x.faster > 1e6 ? `${x.faster.toExponential(0)}×` : `${Math.round(x.faster).toLocaleString()}×`} faster</span>}
+                    {x.qFactor !== 0 && x.faster > 1 && <span className="block text-[11.5px] text-faint">{x.faster >= 1e9 ? `~10^${Math.floor(Math.log10(x.faster))}×` : x.faster >= 1e6 ? `~${Math.round(x.faster / 1e6)} million×` : `${Math.round(x.faster).toLocaleString()}×`} faster</span>}
                     {x.qFactor !== 0 && x.faster <= 1 && <span className="block text-[11.5px] text-faint">Slower than a GPU at this size</span>}
                   </p>
                 </div>

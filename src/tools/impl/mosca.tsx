@@ -70,19 +70,17 @@ export default function Mosca() {
       </div>
 
       <Pane title="Timeline">
-        <div className="px-4 pt-10 pb-12">
-          <div className="relative h-16">
-            {/* migration */}
-            <div className="absolute top-0 h-6 rounded-md bg-accent/80" style={{ left: 0, width: `${pos(NOW + y)}%` }} />
-            <span className="absolute -top-6 text-[11.5px] font-medium text-accent" style={{ left: 0 }}>Migrating · {NOW}–{NOW + y}</span>
-            {/* data life of data encrypted at the end of migration */}
-            <div className={clsx("absolute top-9 h-6 rounded-md", atRisk ? "bg-bad/70" : "bg-ok/70")} style={{ left: 0, width: `${pos(NOW + y + x)}%` }} />
-            <span className="absolute top-[3.9rem] text-[11.5px] text-muted" style={{ left: 0 }}>Data encrypted until {NOW + y} must stay secret until {NOW + y + x}</span>
-            {/* CRQC */}
-            <div className="absolute -top-3 bottom-[-0.75rem] w-0.5 bg-bad" style={{ left: `${pos(crqc)}%` }} />
-            <span className="absolute -top-8 -translate-x-1/2 rounded bg-bad px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white" style={{ left: `clamp(3rem, ${pos(crqc)}%, calc(100% - 3rem))` }}>Q-day {crqc}</span>
+        <div className="px-4 pt-4 pb-4">
+          <div className="relative pt-7">
+            {/* Q-day marker spans both rows */}
+            <div className="absolute top-6 bottom-0 z-10 w-0.5 bg-bad" style={{ left: `${pos(crqc)}%` }} />
+            <span className="absolute top-0 z-10 -translate-x-1/2 rounded bg-bad px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white" style={{ left: `clamp(2.75rem, ${pos(crqc)}%, calc(100% - 2.75rem))` }}>Q-day {crqc}</span>
+            <p className="mb-1 text-[11.5px] font-medium text-accent">Migrating · {NOW}–{NOW + y}</p>
+            <div className="h-5 rounded-md bg-accent/80" style={{ width: `${pos(NOW + y)}%` }} />
+            <p className="mt-3 mb-1 text-[11.5px] text-muted">Data encrypted until {NOW + y} must stay secret until {NOW + y + x}</p>
+            <div className={clsx("h-5 rounded-md", atRisk ? "bg-bad/70" : "bg-ok/70")} style={{ width: `${pos(NOW + y + x)}%` }} />
           </div>
-          <div className="mt-6 flex justify-between text-[11px] text-faint tabular-nums"><span>{NOW}</span><span>{Math.round((NOW + end) / 2)}</span><span>{end}</span></div>
+          <div className="mt-2 flex justify-between text-[11px] text-faint tabular-nums"><span>{NOW}</span><span>{Math.round((NOW + end) / 2)}</span><span>{end}</span></div>
         </div>
       </Pane>
 

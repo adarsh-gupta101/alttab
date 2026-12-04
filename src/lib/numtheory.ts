@@ -215,7 +215,10 @@ export async function pollardRho(n: bigint, o: Opts = {}): Promise<bigint> {
         g = gcd(abs(x - ys), n);
       } while (g === 1n);
     }
-    if (g !== n) return g;
+    if (g !== n) {
+      o.onProgress?.({ iterations: total, method: "rho" });
+      return g;
+    }
   }
 }
 

@@ -191,7 +191,7 @@ function Field({ label, bytes, text, secret, highlight }: { label: string; bytes
         <span className={clsx("font-medium", secret ? "text-warn" : "text-muted")}>{label}</span>
         <span className="flex items-center gap-1.5"><span className="text-faint tabular-nums">{bytes.length.toLocaleString()} B</span><CopyButton text={text} label="" /></span>
       </div>
-      <button onClick={() => setOpen(!open)} className={clsx("block w-full rounded-lg p-2.5 text-left font-mono text-[11.5px] break-all transition", highlight ? "bg-accent-soft text-fg" : "bg-surface-2 text-muted hover:text-fg", !open && "line-clamp-2")} title={open ? "Collapse" : "Show all"}>
+      <button onClick={() => setOpen(!open)} className={clsx("w-full rounded-lg p-2.5 text-left font-mono text-[11.5px] break-all transition", highlight ? "bg-accent-soft text-fg" : "bg-surface-2 text-muted hover:text-fg", open ? "block" : "line-clamp-2")} title={open ? "Collapse" : "Show all"}>
         {text}
       </button>
     </div>
