@@ -15,6 +15,7 @@ export type CategoryId =
   | "database"
   | "devops"
   | "security"
+  | "quantum"
   | "debug"
   | "time"
   | "docs"
@@ -47,6 +48,7 @@ export const CATEGORIES: Category[] = [
   { id: "database", name: "Database & SQL", short: "Database", description: "Run SQL in the browser, visualise schemas and build connection strings.", hue: 220 },
   { id: "devops", name: "DevOps & Cloud", short: "DevOps", description: "Docker, Kubernetes, Nginx, Terraform, AWS IAM and CI configs.", hue: 195 },
   { id: "security", name: "Security & Crypto", short: "Security", description: "Hashes, HMAC, AES, RSA, certificates, TOTP and secret scanning.", hue: 0 },
+  { id: "quantum", name: "Post-Quantum Security", short: "Post-Quantum", description: "Quantum-safe password checks, RSA breaking demos, Shor's algorithm, ML-KEM and ML-DSA.", hue: 300 },
   { id: "debug", name: "Debugging & Logs", short: "Debugging", description: "Analyse logs, stack traces, thread dumps and GC logs without uploading them.", hue: 15 },
   { id: "time", name: "Date, Time & Numbers", short: "Time & Numbers", description: "Timestamps, time zones, durations, number bases and calculators.", hue: 250 },
   { id: "docs", name: "Git, Docs & Markdown", short: "Docs & Git", description: "Markdown, diagrams, badges, changelogs and git command helpers.", hue: 120 },

@@ -1,10 +1,10 @@
 import {
-  Activity, Archive, ArrowLeftRight, AtSign, Barcode, Binary, Blend, BookOpen, Box, Braces, Bug, Calculator,
+  Activity, Archive, Atom, ArrowLeftRight, AtSign, Barcode, Binary, Blend, BookOpen, Box, Braces, Bug, Calculator,
   CalendarClock, CaseSensitive, Clock, Cloud, Code, Container, Cookie, Cpu, Database, Dices, Eye, FileArchive,
   FileCode, FileCog, FileSearch, FileSpreadsheet, FileText, Fingerprint, Flame, Gauge, GitBranch, GitCompare,
   Globe, Hash, Image, Keyboard, KeyRound, Languages, Layers, LayoutGrid, Link, ListOrdered, Lock, Mail, Minimize2,
   Monitor, Network, Palette, Percent, PenTool, Pipette, QrCode, Quote, Radio, Regex, Replace, Ruler, ScrollText,
-  Search, Server, Shield, ShieldCheck, Ship, Shuffle, Smile, Sparkles, Table, Terminal, Timer, Type, Wand,
+  Search, Server, Shield, ShieldCheck, Ship, Shuffle, Smile, Sparkles, Table, Terminal, Timer, Type, Unlock, Wand,
   Webhook, Workflow, type LucideIcon,
 } from "lucide-react";
 import type { CategoryId } from "./categories";
@@ -27,6 +27,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
   database: Database,
   devops: Container,
   security: Lock,
+  quantum: Atom,
   debug: Bug,
   time: Clock,
   docs: BookOpen,
@@ -35,6 +36,10 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
 
 /** Ordered rules: first match on the slug wins. */
 const RULES: [RegExp, LucideIcon][] = [
+  [/^(post-quantum-password|rsa-weak-key)/, ShieldCheck],
+  [/^(ml-dsa|ml-kem)/, KeyRound],
+  [/^rsa-toy|^rsa-quantum/, Unlock],
+  [/^shor-|^quantum-/, Atom],
   [/^(log-redactor|secret-scanner)/, Shield],
   [/thread-dump|heap|gc-log/, Cpu],
   [/flame/, Flame],

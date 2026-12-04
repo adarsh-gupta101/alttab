@@ -521,6 +521,19 @@ const security = group("security", [
   ["pkce-generator", "OAuth 2.0 PKCE Generator", "Generate a code verifier and challenge."],
 ]);
 
+/* ───────────────────────── Post-Quantum ───────────────────────── */
+const quantum = group("quantum", [
+  ["post-quantum-password-checker", "Quantum Password Strength Checker", "How long a password survives a quantum computer running Grover's algorithm.", { impl: "pq-password", popular: true, keywords: ["post quantum", "grover", "crack time", "quantum safe password"] }],
+  ["rsa-quantum-break-estimator", "RSA Quantum Break Estimator", "Qubits and time needed to break RSA-2048 and elliptic curves with Shor's algorithm.", { impl: "rsa-quantum", keywords: ["rsa 2048", "shor", "q-day", "qubits", "ecc"] }],
+  ["rsa-toy-key-breaker", "RSA Key Breaker (Toy Keys)", "Factor a small RSA key in your browser, recover the private key and decrypt the message.", { impl: "rsa-break", keywords: ["crack rsa", "factor", "pollard rho", "fermat"] }],
+  ["rsa-weak-key-tester", "RSA Weak Key Tester", "Test RSA keys and certificates for ROCA, shared primes, close primes and small factors.", { impl: "rsa-weak", keywords: ["roca", "batch gcd", "weak keys", "ssh-rsa", "audit"] }],
+  ["shor-algorithm-simulator", "Shor's Algorithm Simulator", "Watch Shor's algorithm factor a number step by step: superposition, QFT, measurement.", { impl: "shor", keywords: ["quantum computing", "period finding", "qft", "factoring"] }],
+  ["quantum-safe-checker", "Quantum-Safe Crypto Checker", "Find quantum-vulnerable algorithms in TLS and SSH configs, JWTs and certificates.", { impl: "pq-check", keywords: ["pqc readiness", "cipher suites", "migration", "crypto inventory"] }],
+  ["ml-kem-playground", "ML-KEM (Kyber) Playground", "Generate ML-KEM keys and run a post-quantum key exchange in your browser.", { impl: "ml-kem", keywords: ["kyber", "fips 203", "kem", "post-quantum key exchange"] }],
+  ["ml-dsa-signer", "ML-DSA (Dilithium) Sign & Verify", "Sign and verify messages with post-quantum ML-DSA signatures.", { impl: "ml-dsa", keywords: ["dilithium", "fips 204", "post-quantum signature"] }],
+  ["quantum-risk-calculator", "Quantum Risk Calculator", "Mosca's theorem: when does harvest-now-decrypt-later expose your data?", { impl: "mosca", keywords: ["mosca", "harvest now decrypt later", "q-day", "migration timeline"] }],
+]);
+
 /* ───────────────────────── Debugging ───────────────────────── */
 const debug = group("debug", [
   ["log-redactor", "Log Redactor", "Mask card numbers, emails, phones, tokens and IPs before sharing logs.", { impl: "log-redact", popular: true, spotlight: true, keywords: ["pii", "mask", "sanitize", "gdpr"] }],
@@ -636,6 +649,7 @@ const ALL: ToolDef[] = [
   ...database,
   ...devops,
   ...security,
+  ...quantum,
   ...debug,
   ...time,
   ...docs,

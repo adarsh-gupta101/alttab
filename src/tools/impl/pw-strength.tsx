@@ -4,17 +4,9 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Eye, EyeOff } from "lucide-react";
 import { Button, Pane, TextInput } from "@/components/ui/kit";
+import { loadZxcvbn as zx } from "@/lib/zxcvbn";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-let ready: Promise<any> | null = null;
-function zx() {
-  return (ready ??= (async () => {
-    const [{ ZxcvbnFactory }, common, en]: any[] = await Promise.all([import("@zxcvbn-ts/core"), import("@zxcvbn-ts/language-common"), import("@zxcvbn-ts/language-en")]);
-    const z = new ZxcvbnFactory({ translations: en.translations, graphs: common.adjacencyGraphs, dictionary: { ...common.dictionary, ...en.dictionary } });
-    return (pw: string) => z.check(pw);
-  })());
-}
-
 const LABELS = ["Very weak", "Weak", "Fair", "Strong", "Very strong"];
 const COLORS = ["bg-bad", "bg-bad", "bg-warn", "bg-ok", "bg-ok"];
 
@@ -30,7 +22,6 @@ export default function PwStrength() {
         if (!c) { setR(pw ? fn(pw) : null); setErr(""); }
       })
       .catch((e) => {
-        ready = null;
         if (!c) setErr(String(e?.message ?? e));
       });
     return () => {
